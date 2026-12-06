@@ -247,6 +247,9 @@ func setup_stars() -> void:
 		$Logo/Control/HFlowContainer.get_child(idx).visible = (i == "1")
 		idx += 1
 
+func go_to_coop() -> void:
+	Global.transition_to_scene(Coop.LOBBY_SCENE)
+
 func go_to_achievement_menu() -> void:
 	Global.transition_to_scene("res://Scenes/Levels/AchievementMenu.tscn")
 

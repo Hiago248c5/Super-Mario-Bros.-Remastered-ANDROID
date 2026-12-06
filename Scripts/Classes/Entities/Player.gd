@@ -634,6 +634,7 @@ var swim_stroke := false
 var simulated_velocity := Vector2.ZERO
 
 func _ready() -> void:
+	Coop.setup_primary_player(self)
 	get_viewport().size_changed.connect(recenter_camera)
 	show()
 	$Checkpoint/Label.text = str(player_id + 1)
@@ -1102,8 +1103,8 @@ func handle_projectile_firing(delta: float) -> void:
 					AudioManager.play_sfx(physics_params("PROJ_SFX_COOLDOWN_END", POWER_PARAMETERS), global_position)
 	
 func calculate_angle_param(prefix):
-	var vert_input = sign(Input.get_axis("move_up" + "_" + str(player_id),"move_down" + "_" + str(player_id)))
-	var horiz_input = sign(Input.get_axis("move_right" + "_" + str(player_id),"move_left" + "_" + str(player_id)))
+	var vert_input = sign(Input.get_axis(Global.player_input_name("move_up", player_id), Global.player_input_name("move_down", player_id)))
+	var horiz_input = sign(Input.get_axis(Global.player_input_name("move_right", player_id), Global.player_input_name("move_left", player_id)))
 	var word_out = prefix
 	if physics_params(word_out + "_UP", POWER_PARAMETERS) && (vert_input < 0):
 		word_out = word_out + "_UP"
@@ -1280,6 +1281,9 @@ var valid_death_types = ["", "Fire"]
 func die(pit: bool = false, type: String = "") -> void:
 	if ["Dead", "Pipe", "LevelExit"].has(state_machine.state.name):
 		return
+	# Co-op: come back in a bubble while somebody else is still alive.
+	if Coop.handle_player_death(self, pit):
+		return
 	if type != "": last_damage_source = type if type in valid_death_types else ""
 	is_dead = true
 	visible = not pit
@@ -1320,7 +1324,10 @@ func death_load() -> void:
 	Global.death_load = true
 
 	# Handle lives decrement for CAMPAIGN and MARATHON
-	if [Global.GameMode.CAMPAIGN, Global.GameMode.MARATHON].has(Global.current_game_mode):
+	# (in co-op every player has their own lives, already taken in Coop.handle_player_death)
+	if Coop.in_play():
+		Global.lives = Coop.get_lives(Coop.primary_slot())
+	elif [Global.GameMode.CAMPAIGN, Global.GameMode.MARATHON].has(Global.current_game_mode):
 		if Settings.file.difficulty.inf_lives == 0:
 			Global.lives -= 1
 
@@ -1359,6 +1366,13 @@ func death_load() -> void:
 	# Determine which action to take
 	if death_actions.has(Global.current_game_mode):
 		death_actions[Global.current_game_mode].call()
+	elif Coop.in_play():
+		if Coop.should_game_over():
+			death_actions["game_over"].call()
+		elif Global.time <= 0:
+			death_actions["time_up"].call()
+		else:
+			death_actions["default_reload"].call()
 	elif Global.lives <= 0 and Settings.file.difficulty.inf_lives == 0:
 		death_actions["game_over"].call()
 	elif Global.time <= 0:

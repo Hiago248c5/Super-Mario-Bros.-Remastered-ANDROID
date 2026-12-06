@@ -143,8 +143,11 @@ func reset_resolution() -> void:
 
 
 func spawn_in_extra_players() -> void:
-	# Fuck you lmao, no multiplayer
-	return
+	# Co-op (local or LAN), see Scripts/Coop/Coop.gd
+	# Called from _enter_tree: wait for the player placed in the level.
+	if not is_node_ready():
+		await ready
+	Coop.spawn_players(self)
 
 func update_theme() -> void:
 	Global.update_theme()

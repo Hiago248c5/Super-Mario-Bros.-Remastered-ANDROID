@@ -78,10 +78,14 @@ func exit_pipe() -> void:
 	for i in get_tree().get_nodes_in_group("Players"):
 		if i.is_node_ready() == false:
 			await i.ready
+		if Coop.is_out(i):
+			continue
 		i.go_to_exit_pipe(self)
 	await get_tree().create_timer(0.5, false).timeout
 	for i in get_tree().get_nodes_in_group("Players"):
 		if is_instance_valid(i) == false: continue
+		# Co-op: players out of lives stay hidden.
+		if Coop.is_out(i): continue
 		await i.exit_pipe(self)
 		if get_tree().get_nodes_in_group("Players").size() > 1:
 			await get_tree().create_timer(0.5, false).timeout

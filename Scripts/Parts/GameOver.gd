@@ -51,6 +51,7 @@ func reset_values() -> void:
 	if Global.world_num <= 8:
 		ChallengeModeHandler.current_run_red_coins_collected = 0
 	Global.lives = 3
+	Coop.reset_lives()
 	Global.score = 0
 	Global.player_power_states = "0000"
 	Global.coins = 0

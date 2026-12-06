@@ -90,3 +90,27 @@ Changed:
 - `addons/mod_loader/_export_plugin/export_plugin.gd`: avoids duplicate files in the APK.
 - `project.godot`: TouchControls autoload, landscape, back button doesn't quit, ETC2/ASTC, log file in `Documents/SMB1R-logs`.
 - `export_presets.cfg`: Android preset.
+
+## Co-op Edition (`coop` branch)
+
+New:
+- `Scripts/Coop/Coop.gd` (autoload `Coop`): sessions (local / LAN), per-player input maps, lives, bubbles, ENet networking, LAN discovery (UDP broadcast on port 24691, game on port 24690), level following and pause sync. On LAN every device simulates every player: inputs are relayed and each owner periodically corrects its player's position / power-up; deaths, bubbles and level changes are decided by the owner or the host.
+- `Scripts/Coop/CoopLobby.gd` + `Scenes/Coop/CoopLobby.tscn`: the CO-OP menu (Extras › CO-OP).
+- `Scripts/Coop/CoopBubbleState.gd`: player state used while floating in a bubble.
+- `Scripts/Coop/CoopLivesHUD.gd`: lives of every player on the classic and modern HUD.
+- `Scripts/Coop/CoopPlayerTag.gd`: P1–P4 tag above each player.
+- `Assets/Android/icon_coop_*`: launcher icon of the Co-op Edition.
+
+Changed:
+- `Player.gd`, `Climb.gd`, `Vine.gd`, `Global.gd`: per-player input names go through `Global.player_input_name()`, deaths go through `Coop.handle_player_death()`, per-player lives / game over.
+- `LevelClass.gd`: re-enables `spawn_in_extra_players()` (the game's original multiplayer hook).
+- `CameraHandler.gd`: players in a bubble or out of lives don't move the camera.
+- `PipeArea.gd`: players out of lives don't come out of pipes.
+- `GameHUD.gd`, `LevelTransition.gd`: per-player lives.
+- `TitleScreen.tscn/.gd`: CO-OP entry in Extras.
+- `GameOver.gd`, `SaveManager.gd`: reset co-op lives.
+- `SettingsManager.gd`: ignores unknown sections in `settings.cfg`.
+- `TouchControls.gd`: P2–P4 controllers don't hide P1's touch controls.
+- `addons/mod_loader/_export_plugin/export_plugin.gd`: scripts with `@rpc` are not rewritten by the mod hook pre-processor (it would break the RPCs).
+- `export_presets.cfg`: "Android Co-op" preset (package `com.smb1r.android.coop`, app name "SMB1R Co-op").
+

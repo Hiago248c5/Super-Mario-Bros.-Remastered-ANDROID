@@ -54,7 +54,15 @@ func _physics_process(delta: float) -> void:
 func handle_camera(delta: float) -> void:
 	if get_tree().get_first_node_in_group("Players") == null:
 		return
+	# Co-op: players in a bubble, dead or out of lives don't move the camera.
+	if is_instance_valid(player) and Coop.ignored_by_camera(player):
+		for i in get_tree().get_nodes_in_group("Players"):
+			if not Coop.ignored_by_camera(i):
+				player = i
+				break
 	for i in get_tree().get_nodes_in_group("Players"):
+		if Coop.ignored_by_camera(i):
+			continue
 		if is_instance_valid(player) == false:
 			player = i
 		if i != player:

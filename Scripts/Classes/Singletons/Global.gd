@@ -117,7 +117,12 @@ var coins := 0:
 			coins = coins % 100
 var time := 300
 var inf_time := false
-var lives := 3
+var lives := 3:
+	set(value):
+		# Co-op: extra lives are shared by every player (see Coop.on_life_gained).
+		if value > lives and Coop.in_play():
+			Coop.on_life_gained(value - lives)
+		lives = value
 var world_num := 1:
 	set(value):
 		world_num = value
@@ -412,19 +417,33 @@ func get_snapshot_version() -> String:
 func get_int_version_num(version_num := "") -> int:
 	return int(version_num.replace(".", "").pad_zeros(3))
 
+## Full name of a per-player input action ("move_up" + "_0"), co-op aware.
+func player_input_name(action := "", player_id = 0) -> String:
+	if SpeedrunHandler.simulating_inputs:
+		return action + "_s"
+	if Coop.mode != Coop.Mode.NONE:
+		return action + "_" + Coop.input_suffix(player_id)
+	return action + "_" + str(player_id)
+
 func player_action_pressed(action := "", player_id = 0) -> bool:
 	if SpeedrunHandler.simulating_inputs:
 		player_id = "s"
+	elif Coop.mode != Coop.Mode.NONE:
+		player_id = Coop.input_suffix(player_id)
 	return Input.is_action_pressed(action + "_" + str(player_id))
 
 func player_action_just_pressed(action := "", player_id = 0) -> bool:
 	if SpeedrunHandler.simulating_inputs:
 		player_id = "s"
+	elif Coop.mode != Coop.Mode.NONE:
+		player_id = Coop.input_suffix(player_id)
 	return multibind_action_just_pressed(action + "_" + str(player_id))
 
 func player_action_just_released(action := "", player_id = 0) -> bool:
 	if SpeedrunHandler.simulating_inputs:
 		player_id = "s"
+	elif Coop.mode != Coop.Mode.NONE:
+		player_id = Coop.input_suffix(player_id)
 	return Input.is_action_just_released(action + "_" + str(player_id))
 
 func tally_time() -> void:
@@ -497,6 +516,7 @@ func clear_saved_values() -> void:
 	coins = 0
 	score = 0
 	lives = 3
+	Coop.reset_lives()
 	player_power_states = "0000"
 
 func transition_to_scene(scene_path = "") -> void:

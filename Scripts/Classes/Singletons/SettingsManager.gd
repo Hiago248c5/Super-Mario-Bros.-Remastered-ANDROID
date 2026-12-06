@@ -146,6 +146,9 @@ func load_settings() -> void:
 	var cfg_file = ConfigFile.new()
 	cfg_file.load(SETTINGS_DIR)
 	for section in cfg_file.get_sections():
+		# Ignore sections from other versions (e.g. the co-op edition).
+		if not file.has(section):
+			continue
 		for key in cfg_file.get_section_keys(section):
 			file[section][key] = cfg_file.get_value(section, key)
 			print([section, key, cfg_file.get_value(section, key)])

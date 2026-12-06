@@ -524,7 +524,7 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -36.0
-offset_top = -64.0
+offset_top = -72.0
 offset_right = 320.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -532,7 +532,7 @@ size_flags_horizontal = 4
 size_flags_vertical = 10
 theme_override_constants/separation = 0
 script = ExtResource("9_dsf7o")
-options = [NodePath("Achiements"), NodePath("Credits")]
+options = [NodePath("Achiements"), NodePath("Credits"), NodePath("Coop")]
 
 [node name="Achiements" type="Label" parent="CanvasLayer/Extras" unique_id=653895332]
 layout_mode = 2
@@ -546,6 +546,13 @@ layout_mode = 2
 size_flags_horizontal = 0
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 text = "MENU_CREDITS"
+uppercase = true
+
+[node name="Coop" type="Label" parent="CanvasLayer/Extras" unique_id=1660000101]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+text = "CO-OP"
 uppercase = true
 
 [node name="Buffer" type="Control" parent="CanvasLayer/Extras" unique_id=1677316906]
@@ -1733,6 +1740,7 @@ metadata/_custom_type_script = "uid://cbal8ms2oe1ik"
 [connection signal="closed" from="CanvasLayer/Extras" to="CanvasLayer/Options1" method="open"]
 [connection signal="option_1_selected" from="CanvasLayer/Extras" to="." method="go_to_achievement_menu"]
 [connection signal="option_2_selected" from="CanvasLayer/Extras" to="." method="go_to_credits"]
+[connection signal="option_3_selected" from="CanvasLayer/Extras" to="." method="go_to_coop"]
 [connection signal="closed" from="CanvasLayer/StoryMode/StoryOptions" to="." method="on_story_options_closed"]
 [connection signal="option_1_selected" from="CanvasLayer/StoryMode/StoryOptions" to="." method="new_game_selected"]
 [connection signal="option_2_selected" from="CanvasLayer/StoryMode/StoryOptions" to="." method="continue_game"]

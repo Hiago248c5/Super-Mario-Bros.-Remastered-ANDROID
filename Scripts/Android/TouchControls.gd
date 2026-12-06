@@ -211,15 +211,27 @@ func _input(event: InputEvent) -> void:
 			refresh_pressed()
 			get_viewport().set_input_as_handled()
 	elif event is InputEventJoypadButton and event.pressed:
-		gamepad_active = true
+		if is_p1_device(event.device):
+			gamepad_active = true
 	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.6:
-		gamepad_active = true
+		if is_p1_device(event.device):
+			gamepad_active = true
 	elif event is InputEventKey and event.pressed and not event.echo and event.device >= 0:
 		# Physical keyboard / controllers exposed as keyboards.
 		gamepad_active = true
 
 
+## Local co-op: the controllers of P2-P4 must not hide P1's touch controls.
+func is_p1_device(device: int) -> bool:
+	if Coop.mode == Coop.Mode.LOCAL:
+		var p1: Dictionary = Coop.slots[0]
+		return p1.source == "joy" and int(p1.device) == device
+	return true
+
+
 func on_joy_connection_changed(_device: int, connected: bool) -> void:
+	if Coop.mode == Coop.Mode.LOCAL:
+		return
 	if connected:
 		gamepad_active = true
 	elif Input.get_connected_joypads().is_empty():

@@ -20,6 +20,12 @@ func _export_file(path: String, type: String, features: PackedStringArray) -> vo
 
 	if type != "GDScript":
 		return
+
+	# Co-op: the hook pre-processor renames every function and puts a wrapper in
+	# its place, which leaves @rpc on the renamed function and breaks networking.
+	# Scripts with RPCs are exported untouched.
+	if FileAccess.get_file_as_string(path).contains("@rpc"):
+		return
 	
 	# skip() 
 	# We can't skip any files anymore. 

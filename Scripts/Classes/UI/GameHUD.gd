@@ -11,6 +11,7 @@ var delta_time := 0.0
 
 func _ready() -> void:
 	Global.level_theme_changed.connect(update_character_info)
+	Coop.attach_hud(self)
 
 func _process(delta: float) -> void:
 	if not get_tree().paused and $Timer.paused:
@@ -85,6 +86,10 @@ func handle_modern_hud() -> void:
 		$ModernHUD/TopLeft/LifeCount.hide()
 		%DeathCountLabel.show()
 		%DeathCountLabel.text = "☠*" + str(Global.total_deaths).pad_zeros(2)
+	elif Coop.in_play():
+		# Co-op: per player lives are drawn by CoopLivesHUD.
+		$ModernHUD/TopLeft/LifeCount.hide()
+		%DeathCountLabel.hide()
 	else:
 		$ModernHUD/TopLeft/LifeCount.show()
 		%DeathCountLabel.hide()

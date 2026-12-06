@@ -19,7 +19,7 @@ func physics_update(_delta: float) -> void:
 	player.sprite.scale.x = player.direction * player.gravity_vector.y
 	player.global_position.x = vine.global_position.x - (player.physics_params("CLIMB_OFFSET") * player.direction)
 	if not cutscene and not auto_climb:
-		climb_direction = sign(Input.get_axis("move_up" + "_" + str(player.player_id),"move_down" + "_" + str(player.player_id)))
+		climb_direction = sign(Input.get_axis(Global.player_input_name("move_up", player.player_id), Global.player_input_name("move_down", player.player_id)))
 	if vine.can_tele and player.global_position.y - 64 < vine.top_point and climb_direction == -1:
 		climb_direction = -1
 		auto_climb = true

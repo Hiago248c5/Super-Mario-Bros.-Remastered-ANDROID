@@ -1,4 +1,7 @@
-# Super Mario Bros. Remastered — Android
+# Super Mario Bros. Remastered — Android (Co-op Edition)
+
+> [!NOTE]
+> This is the **optional Co-op Edition** (`coop` branch). It installs as a separate app (**SMB1R Co-op**), next to the normal version, and shares the same `SMB1RANDROIDAPPDATA` folder. The regular version lives on the [`main`](../../tree/main) branch.
 
 **An unofficial Android port of [Super Mario Bros. Remastered](https://github.com/JHDev2006/Super-Mario-Bros.-Remastered-Public)**: a remake and celebration of the original *Super Mario Bros.* games, with new levels, custom modes, custom characters and a full level editor. Now on your phone, with NES-style touch controls and physical controller support.
 
@@ -13,9 +16,26 @@
 
 ## 📥 Download
 
-Grab `SMB1R-Android.apk` from the **[Releases](../../releases)** page and install it. Allow "install unknown apps" if Android asks.
+Grab `SMB1R-Android-Coop.apk` (Co-op Edition) or `SMB1R-Android.apk` (normal version) from the **[Releases](../../releases)** page and install it. Allow "install unknown apps" if Android asks.
 
 **Requirements:** Android 7.0 or newer, a 64-bit (arm64-v8a) device and a GPU with OpenGL ES 3.0.
+
+## 🤝 Co-op (Extras › CO-OP)
+
+Play with **up to 4 players**, on one device or on up to 4 phones on the same Wi-Fi.
+
+| Mode | How it works |
+|---|---|
+| 🎮 **Local co-op** | Everyone plays on the same device. P1 uses the touch controls / keyboard (or a controller after pressing START on it); P2–P4 press **A** on their controller to join. Left / right picks the character. |
+| 📶 **LAN co-op** | One phone taps **HOST LAN GAME**; the others tap **JOIN LAN GAME** and pick it from the list (or type the host's IP, shown on its screen). Each phone controls its own player. |
+
+- 🫧 **Bubbles:** if you die while another player is still alive, you come back **inside a bubble** that floats to the nearest player. Touch them (or press jump next to them) to pop it.
+- ❤️ **Lives for each player**, shown on both the **classic** and the **modern** HUD and on the world screen. Extra lives (1-UPs, 100 coins…) go to everyone.
+- 💀 Out of lives? You sit out the rest of the level and come back in the next one with 1 life. **Game over** only when everybody is out of lives.
+- Co-op works in the story campaigns (and custom levels in local co-op). After setting up the players, start a game from **PLAY GAME** as usual; on LAN the other phones follow the host into every level.
+
+> [!TIP]
+> If **JOIN LAN GAME** doesn't find the host, type the IP shown on the host's screen. Some routers and phones block the automatic search.
 
 ## ✨ What's new on Android
 
@@ -75,7 +95,7 @@ To install a resource pack, mod or character, copy it into the matching folder w
 You need **Godot 4.6.3-stable** with the Android export templates, Java 17+ and the Android SDK. The **Android** preset is already in `export_presets.cfg` (no Gradle, arm64-v8a):
 
 ```bash
-godot --headless --path . --export-release "Android" SMB1R-Android.apk
+godot --headless --path . --export-release "Android Co-op" SMB1R-Android-Coop.apk
 ```
 
 Technical details and the full list of changed files are in **[README-ANDROID.md](README-ANDROID.md)**.

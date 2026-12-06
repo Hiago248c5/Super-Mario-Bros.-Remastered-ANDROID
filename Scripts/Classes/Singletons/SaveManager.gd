@@ -118,6 +118,7 @@ func apply_save(json := {}) -> void:
 	Global.level_num = json.get_or_add("Level", 1)
 	print([Global.world_num, Global.level_num])
 	Global.lives = json["Lives"]
+	Coop.reset_lives(int(Global.lives))
 	Global.coins = json["Coins"]
 	Global.score = json["Score"]
 	

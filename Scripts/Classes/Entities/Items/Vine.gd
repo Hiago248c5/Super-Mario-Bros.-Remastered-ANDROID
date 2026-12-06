@@ -98,7 +98,7 @@ func _physics_process(delta: float) -> void:
 func handle_player_interaction(delta: float) -> void:
 	for i in hitbox.get_overlapping_areas():
 		if i.owner is Player:
-			if Input.get_axis("move_up_0", "move_down_0") * i.owner.gravity_vector.y < 0 and i.owner.state_machine.state.name == "Normal":
+			if Input.get_axis(Global.player_input_name("move_up", i.owner.player_id), Global.player_input_name("move_down", i.owner.player_id)) * i.owner.gravity_vector.y < 0 and i.owner.state_machine.state.name == "Normal":
 				i.owner.state_machine.transition_to("Climb", {"Vine": self})
 			elif i.owner.state_machine.state.name == "Climb" and global_position.y >= top_point and can_grow:
 				i.owner.global_position.y -= SPEED * delta

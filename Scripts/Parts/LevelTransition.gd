@@ -56,6 +56,13 @@ func _ready() -> void:
 	else:
 		%LivesCount.text = "*  ♕"
 	%DeathCount.text = "☠* " + str(Global.total_deaths).lpad(2, " ")
+	# Co-op: lives of every player.
+	if Coop.in_play() and not Settings.file.difficulty.inf_lives:
+		var parts := []
+		for i in Coop.MAX_PLAYERS:
+			if Coop.slots[i].active:
+				parts.append("P%d*%d" % [i + 1, Coop.get_lives(i)])
+		%LivesCount.text = " ".join(parts)
 	if Global.current_game_mode == Global.GameMode.CHALLENGE:
 		handle_challenge_mode_transition()
 	if Global.current_game_mode == Global.GameMode.CUSTOM_LEVEL:
