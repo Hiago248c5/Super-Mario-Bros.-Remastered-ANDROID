@@ -2,8 +2,8 @@ extends Node
 
 var file := {
 	"video": {
-		"mode": 0,
-		"size": 0,
+		"mode": 3 if OS.has_feature("android") else 0,
+		"size": 3 if OS.has_feature("android") else 0,
 		"multiplier": 3,
 		"vsync": 1,
 		"drop_shadows": 1,
@@ -96,6 +96,13 @@ var file := {
 		"hammer_bro_style": 1,
 		"bowser_style": 1,
 	},
+	"touch":
+	{
+		"mode": 0,
+		"opacity": 5,
+		"size": 1,
+		"haptics": 1,
+	},
 	"difficulty":
 	{
 		"damage_style": 1,
@@ -179,6 +186,8 @@ func toggle_fullscreen() -> void:
 	fullscreen_toggled.emit()
 
 func on_window_resized() -> void:
+	if OS.has_feature("android"):
+		return
 	var window_size = get_viewport().get_window().size
 	if get_viewport().get_window().mode == Window.Mode.MODE_MAXIMIZED:
 		Settings.file.video.mode = 1

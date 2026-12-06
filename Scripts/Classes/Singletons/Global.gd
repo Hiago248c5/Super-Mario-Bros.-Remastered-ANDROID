@@ -258,6 +258,10 @@ func setup_config_dirs() -> void:
 	ModsTransfer.move_mods_to_new_path(ModsTransfer.find_mods_in_old_path())
 
 func get_config_path() -> String:
+	# Android port: use /storage/emulated/0/SMB1RANDROIDAPPDATA when we have access to it.
+	if AndroidStorage.is_android():
+		var android_dir := AndroidStorage.get_data_dir()
+		return android_dir if android_dir != "" else "user://"
 	var exe_path := OS.get_executable_path()
 	var exe_dir  := exe_path.get_base_dir()
 	var portable_flag := exe_dir.path_join("portable.txt")
@@ -295,7 +299,7 @@ func check_for_rom() -> void:
 			rom_assets_exist = true 
 		else:
 			ResourceGenerator.updating = true
-			OS.move_to_trash(ROM_ASSETS_PATH)
+			AndroidStorage.trash(ROM_ASSETS_PATH)
 
 func _process(delta: float) -> void:
 	if multibind_action_just_pressed("debug_reload"):

@@ -11,6 +11,10 @@ func _enter_tree() -> void:
 			i.uppercase = true
 
 func _ready() -> void:
+	# Android port: ask for access to the SMB1RANDROIDAPPDATA folder before anything else.
+	if AndroidStorage.needs_gate():
+		get_tree().change_scene_to_file.call_deferred(AndroidStorage.GATE_SCENE)
+		return
 	var animation: Animation = $AnimationPlayer.get_animation_library("").get_animation(&"Go")
 	var track: int = animation.find_track("AudioStreamPlayer", Animation.TYPE_AUDIO)
 	for key in animation.track_get_key_count(track):

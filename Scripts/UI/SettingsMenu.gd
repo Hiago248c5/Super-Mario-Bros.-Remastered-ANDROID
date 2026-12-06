@@ -18,6 +18,12 @@ static var physics_warning_shown := false
 
 signal opened
 
+func _ready() -> void:
+	# Android port: the ANDROID category (touch controls / storage) only exists on touch devices.
+	var android_category := get_node_or_null("PanelContainer/MarginContainer/VBoxContainer/Android")
+	if android_category and not (OS.has_feature("android") or DisplayServer.is_touchscreen_available()):
+		disabled_containers.append(android_category)
+
 func _process(_delta: float) -> void:
 	category_select_active = current_container.selected_index == -1 and active
 	%Category.text = tr(current_container.category_name)

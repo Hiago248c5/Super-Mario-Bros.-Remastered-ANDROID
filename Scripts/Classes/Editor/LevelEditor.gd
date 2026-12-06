@@ -1513,7 +1513,7 @@ func get_blueprints() -> void:
 		container.blueprint_selected.connect(load_blueprint)
 
 func open_blueprint_folder() -> void:
-	OS.shell_show_in_file_manager(ProjectSettings.globalize_path(Global.config_path.path_join("blueprints")), true)
+	AndroidStorage.open_folder(Global.config_path.path_join("blueprints"))
 
 func save_reminder() -> void:
 	Global.log_comment("Remember to save!")

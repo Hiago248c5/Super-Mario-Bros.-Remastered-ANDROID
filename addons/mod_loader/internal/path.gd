@@ -13,6 +13,10 @@ const MOD_CONFIG_DIR_PATH_OLD := "user://configs"
 # Get the path to a local folder. Primarily used to get the  (packed) mods
 # folder, ie "res://mods" or the OS's equivalent, as well as the configs path
 static func get_local_folder_dir(path_join := "") -> String:
+	# Android port: mods live in /storage/emulated/0/SMB1RANDROIDAPPDATA/mods
+	if OS.has_feature("android"):
+		var android_dir := AndroidStorage.get_data_dir()
+		return (android_dir if android_dir != "" else "user://").path_join(path_join)
 	var exe_path := OS.get_executable_path()
 	var exe_dir  := exe_path.get_base_dir()
 	var portable_flag := exe_dir.path_join("portable.txt")

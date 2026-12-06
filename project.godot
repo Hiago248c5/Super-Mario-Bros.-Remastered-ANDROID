@@ -24,6 +24,8 @@ boot_splash/show_image=false
 boot_splash/stretch_mode=0
 boot_splash/use_filter=false
 config/icon="res://icon.png"
+config/quit_on_go_back=false
+run/flush_stdout_on_print.android=true
 use_discord=true
 
 [audio]
@@ -43,8 +45,12 @@ AudioManager="*res://Scenes/Prefabs/Autoload/AudioManager.tscn"
 BetterTerrain="*res://addons/better-terrain/BetterTerrain.gd"
 GameBanana="*res://Scripts/Classes/Singletons/GameBananaManager.gd"
 SpeedrunHandler="*res://Scripts/Classes/Singletons/SpeedrunHandler.gd"
+TouchControls="*res://Scripts/Android/TouchControls.gd"
 
 [debug]
+
+file_logging/enable_file_logging.android=true
+file_logging/log_path.android="/storage/emulated/0/Documents/SMB1R-logs/godot.log"
 
 gdscript/warnings/unused_signal=0
 gdscript/warnings/narrowing_conversion=0
@@ -56,6 +62,7 @@ window/size/viewport_height=240
 window/size/window_width_override=1024
 window/size/window_height_override=960
 window/stretch/mode="viewport"
+window/handheld/orientation=4
 
 [dotnet]
 
@@ -612,6 +619,8 @@ locale/locale_filter_mode=1
 common/physics_interpolation=true
 
 [rendering]
+
+textures/vram_compression/import_etc2_astc=true
 
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"

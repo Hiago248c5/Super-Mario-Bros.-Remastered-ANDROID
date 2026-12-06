@@ -9,7 +9,7 @@ func _ready() -> void:
 	get_resource_packs()
 
 func open_folder() -> void:
-	OS.shell_show_in_file_manager(ProjectSettings.globalize_path(Global.config_path.path_join("resource_packs")), true)
+	AndroidStorage.open_folder(Global.config_path.path_join("resource_packs"))
 
 func get_resource_packs() -> void:
 	for i in containers:
@@ -35,7 +35,9 @@ func create_container(resource_pack := "") -> void:
 		image.load(resource_pack + "/icon.png")
 		container.icon = ImageTexture.create_from_image(image)
 	elif FileAccess.file_exists(resource_pack + "/icon.gif"):
-		container.icon = GifManager.animated_texture_from_file(resource_pack + "/icon.gif")
+		# Android port: the godotgif extension isn't shipped on Android.
+		if Engine.has_singleton("GifManager"):
+			container.icon = Engine.get_singleton("GifManager").animated_texture_from_file(resource_pack + "/icon.gif")
 	container.pack_id = resource_pack.replace(Global.config_path.path_join("resource_packs"), "").trim_prefix("/")
 	$"../ScrollContainer/VBoxContainer".add_child(container)
 	containers.append(container)

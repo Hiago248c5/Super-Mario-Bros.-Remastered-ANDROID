@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" uid="uid://bqy0nm0h7f5sl" path="res://Scenes/Parts/DataDeletionNode.tscn" id="15_oh4w7"]
 [ext_resource type="PackedScene" uid="uid://bom2rstlk8fws" path="res://Scenes/Prefabs/UI/ResourcePackConfigMenu.tscn" id="16_78q3k"]
 [ext_resource type="Script" uid="uid://dcx77vdfvwq4y" path="res://Scripts/Parts/ResourcePackTemplateCreator.gd" id="19_k6yev"]
+[ext_resource type="Script" path="res://Scripts/Android/AndroidSettings.gd" id="60_andset"]
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_ksnto"]
 color = Color(1, 1, 1, 1)
@@ -225,7 +226,7 @@ offset_right = 22.600006
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_hnwhb")
-containers = [NodePath("PanelContainer/MarginContainer/VBoxContainer/Video"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Audio"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Visuals"), NodePath("PanelContainer/MarginContainer/VBoxContainer/ResourcePacks"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Gameplay"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Difficulty"), NodePath("PanelContainer/MarginContainer/VBoxContainer/KeyboardControls"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Controller"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Data")]
+containers = [NodePath("PanelContainer/MarginContainer/VBoxContainer/Video"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Audio"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Visuals"), NodePath("PanelContainer/MarginContainer/VBoxContainer/ResourcePacks"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Gameplay"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Difficulty"), NodePath("PanelContainer/MarginContainer/VBoxContainer/KeyboardControls"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Controller"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Data"), NodePath("PanelContainer/MarginContainer/VBoxContainer/Android")]
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=589057530]
 custom_minimum_size = Vector2(222, 0)
@@ -1093,6 +1094,54 @@ layout_mode = 2
 layout_mode = 2
 title = "DATA_ROM_REVERIFY"
 
+[node name="Android" type="VBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1660000001 node_paths=PackedStringArray("options")]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = -4
+script = ExtResource("4_avtty")
+category_name = "ANDROID"
+options = [NodePath("TouchMode"), NodePath("TouchOpacity"), NodePath("TouchSize"), NodePath("Haptics"), NodePath("Storage")]
+
+[node name="Control" type="Control" parent="PanelContainer/MarginContainer/VBoxContainer/Android" unique_id=1660000002]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="TouchMode" parent="PanelContainer/MarginContainer/VBoxContainer/Android" unique_id=1660000003 groups=["Options"] instance=ExtResource("3_dl6kk")]
+layout_mode = 2
+option_key = "mode"
+title = "TOUCH CONTROLS"
+values = ["AUTO", "ALWAYS", "SETTING_OFF"]
+settings_category = "touch"
+
+[node name="TouchOpacity" parent="PanelContainer/MarginContainer/VBoxContainer/Android" unique_id=1660000004 groups=["Options"] instance=ExtResource("7_om3lc")]
+layout_mode = 2
+settings_key = "touch"
+option_key = "opacity"
+title = "TOUCH OPACITY"
+
+[node name="TouchSize" parent="PanelContainer/MarginContainer/VBoxContainer/Android" unique_id=1660000005 groups=["Options"] instance=ExtResource("3_dl6kk")]
+layout_mode = 2
+option_key = "size"
+title = "TOUCH SIZE"
+values = ["SMALL", "MEDIUM", "LARGE"]
+settings_category = "touch"
+
+[node name="Haptics" parent="PanelContainer/MarginContainer/VBoxContainer/Android" unique_id=1660000006 groups=["Options"] instance=ExtResource("3_dl6kk")]
+layout_mode = 2
+option_key = "haptics"
+title = "VIBRATION"
+values = ["SETTING_OFF", "SETTING_ON"]
+settings_category = "touch"
+
+[node name="Storage" parent="PanelContainer/MarginContainer/VBoxContainer/Android" unique_id=1660000007 groups=["Options"] instance=ExtResource("9_t6b48")]
+layout_mode = 2
+title = "USE SMB1RANDROIDAPPDATA FOLDER"
+
+[node name="AndroidSettings" type="Node" parent="PanelContainer/MarginContainer/VBoxContainer/Android" unique_id=1660000008 node_paths=PackedStringArray("storage_button")]
+script = ExtResource("60_andset")
+storage_button = NodePath("../Storage")
+
 [node name="Control" type="Control" parent="PanelContainer" unique_id=2141427129]
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
@@ -1247,3 +1296,8 @@ uppercase = true
 [editable path="PanelContainer/MarginContainer/VBoxContainer/Audio/SelectableOptionNode"]
 [editable path="PanelContainer/MarginContainer/VBoxContainer/Audio/SelectableOptionNode2"]
 [editable path="PanelContainer/MarginContainer/VBoxContainer/Audio/SelectableOptionNode3"]
+[connection signal="value_changed" from="PanelContainer/MarginContainer/VBoxContainer/Android/TouchMode" to="PanelContainer/MarginContainer/VBoxContainer/Android/AndroidSettings" method="touch_mode_changed"]
+[connection signal="value_changed" from="PanelContainer/MarginContainer/VBoxContainer/Android/TouchOpacity" to="PanelContainer/MarginContainer/VBoxContainer/Android/AndroidSettings" method="opacity_changed"]
+[connection signal="value_changed" from="PanelContainer/MarginContainer/VBoxContainer/Android/TouchSize" to="PanelContainer/MarginContainer/VBoxContainer/Android/AndroidSettings" method="size_changed"]
+[connection signal="value_changed" from="PanelContainer/MarginContainer/VBoxContainer/Android/Haptics" to="PanelContainer/MarginContainer/VBoxContainer/Android/AndroidSettings" method="haptics_changed"]
+[connection signal="button_pressed" from="PanelContainer/MarginContainer/VBoxContainer/Android/Storage" to="PanelContainer/MarginContainer/VBoxContainer/Android/AndroidSettings" method="storage_pressed"]
