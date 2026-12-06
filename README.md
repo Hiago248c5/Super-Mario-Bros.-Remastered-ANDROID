@@ -1,60 +1,60 @@
 # Super Mario Bros. Remastered — Android
 
-**Port não oficial para Android do [Super Mario Bros. Remastered](https://github.com/JHDev2006/Super-Mario-Bros.-Remastered-Public)**: o remake/celebração dos jogos originais de *Super Mario Bros.*, com novas fases, modos extras, personagens customizados e editor de fases completo. Agora no seu celular, com controles touch estilo NES e suporte a controle físico.
+**An unofficial Android port of [Super Mario Bros. Remastered](https://github.com/JHDev2006/Super-Mario-Bros.-Remastered-Public)**: a remake and celebration of the original *Super Mario Bros.* games, with new levels, custom modes, custom characters and a full level editor. Now on your phone, with NES-style touch controls and physical controller support.
 
 <img width="3840" height="2160" alt="SMB1R_BANNER_printable" src="https://github.com/user-attachments/assets/ed0e97a8-614a-44e2-b69f-2654fca6196c" />
 
-<sub>Arte por [@krystalphantasm.bsky.social](https://bsky.app/profile/krystalphantasm.bsky.social/post/3lvgmgvjeks2f)</sub>
+<sub>Art by [@krystalphantasm.bsky.social](https://bsky.app/profile/krystalphantasm.bsky.social/post/3lvgmgvjeks2f)</sub>
 
 > [!IMPORTANT]
-> **É preciso ter uma ROM original de *Super Mario Bros.* (NES).** Nenhum asset original da Nintendo vem neste repositório nem no APK. O jogo gera os gráficos e sons a partir da sua ROM.
+> **You need an original *Super Mario Bros.* (NES) ROM to play.** Neither this repository nor the APK contains any original Nintendo assets. The game builds its graphics and sounds from your own ROM.
 >
-> Este projeto **não substitui** os jogos originais. *Super Mario Bros.* e *The Lost Levels* podem ser jogados no Nintendo Switch, pelo Nintendo Switch Online.
+> This project is **not** a replacement for the original games. *Super Mario Bros.* and *The Lost Levels* are available on Nintendo Switch through Nintendo Switch Online.
 
 ## 📥 Download
 
-Baixe o `SMB1R-Android.apk` na página **[Releases](../../releases)** e instale (permita "instalar apps de fontes desconhecidas" se o Android pedir).
+Grab `SMB1R-Android.apk` from the **[Releases](../../releases)** page and install it. Allow "install unknown apps" if Android asks.
 
-**Requisitos:** Android 7.0 ou mais novo, processador 64 bits (arm64-v8a) e GPU com OpenGL ES 3.0.
+**Requirements:** Android 7.0 or newer, a 64-bit (arm64-v8a) device and a GPU with OpenGL ES 3.0.
 
-## ✨ O que tem de novo no Android
+## ✨ What's new on Android
 
 | | |
 |---|---|
-| 🎮 **Controles touch estilo NES** | D-pad, **B**, **A**, **SELECT** e **START**, semitransparentes. Tocar entre B e A aperta os dois. |
-| 🔧 **Ajustes de touch** | Em *Settings › Android*: modo (AUTO / ALWAYS / OFF), **transparência** (0–10), tamanho e vibração. |
-| 🕹️ **Controle físico** | Bluetooth ou USB, com o mesmo mapeamento do PC e remapeável. No modo AUTO, o touch some quando você usa o controle. |
-| 📁 **Pasta `SMB1RANDROIDAPPDATA`** | Resource packs, mods, personagens, fases e saves ficam na memória interna, e não escondidos em `Android/data`. |
-| 💾 **Importação da ROM** | Pelo seletor de arquivos do Android, ou deixando o `.nes` na pasta do jogo (ou em Download). |
-| 📱 **Feito para celular** | Tela cheia, paisagem, widescreen por padrão e botão voltar que pausa o jogo. |
+| 🎮 **NES-style touch controls** | Translucent D-pad, **B**, **A**, **SELECT** and **START**. Touch between B and A to press both. |
+| 🔧 **Touch settings** | Under *Settings › Android*: mode (AUTO / ALWAYS / OFF), **opacity** (0–10), size and vibration. |
+| 🕹️ **Controller support** | Bluetooth or USB, using the same remappable layout as on PC. In AUTO mode the touch controls hide while you use a controller. |
+| 📁 **`SMB1RANDROIDAPPDATA` folder** | Resource packs, mods, custom characters, levels and saves live in internal storage, not hidden away in `Android/data`. |
+| 💾 **ROM import** | Pick it with the Android file picker, or drop the `.nes` file in the game folder (or Download). |
+| 📱 **Built for phones** | Fullscreen, landscape, widescreen by default, and the back button pauses the game. |
 
-## 🚀 Primeiros passos
+## 🚀 Getting started
 
-1. Abra o jogo e toque em **ALLOW** na tela *Storage Access*. Depois ative **"Permitir acesso para gerenciar todos os arquivos"**.
-   O jogo reinicia e cria `/storage/emulated/0/SMB1RANDROIDAPPDATA`.
-   *(Se preferir, toque em **SKIP** para usar o armazenamento privado do app. Dá pra mudar depois.)*
-2. Na tela da ROM, toque em **BROWSE FILES...** e escolha seu `.nes`.
-3. Divirta-se! 🍄
+1. Open the game and tap **ALLOW** on the *Storage Access* screen, then turn on **"Allow access to manage all files"**.
+   The game restarts and creates `/storage/emulated/0/SMB1RANDROIDAPPDATA`.
+   *(Tap **SKIP** instead to keep the data in the app's private storage. You can change this later.)*
+2. On the ROM screen, tap **BROWSE FILES...** and pick your `.nes` file.
+3. Have fun! 🍄
 
-### Controles touch
+### Touch controls
 
-| Botão | Jogo | Menus |
+| Button | In game | In menus |
 |---|---|---|
-| D-pad | Andar / agachar / subir | Navegar |
-| **A** | Pular | Confirmar |
-| **B** | Correr / ação (bola de fogo) | Voltar |
-| **START** | Pausar | — |
-| **SELECT** | — | Cancelar |
-| Voltar do Android | Pausar | Voltar |
+| D-pad | Move / crouch / climb | Navigate |
+| **A** | Jump | Confirm |
+| **B** | Run / action (fireball) | Back |
+| **START** | Pause | — |
+| **SELECT** | — | Cancel |
+| Android back button | Pause | Back |
 
-## 📂 Pasta SMB1RANDROIDAPPDATA
+## 📂 The SMB1RANDROIDAPPDATA folder
 
 ```
 SMB1RANDROIDAPPDATA/
-├── resource_packs/       ← resource packs (BaseAssets é gerado pela ROM)
-├── mods/                 ← mods .zip (Godot Mod Loader)
-├── custom_characters/    ← personagens customizados
-├── custom_levels/        ← fases baixadas / criadas
+├── resource_packs/       ← resource packs (BaseAssets is generated from the ROM)
+├── mods/                 ← .zip mods (Godot Mod Loader)
+├── custom_characters/    ← custom characters
+├── custom_levels/        ← downloaded / created levels
 ├── level_packs/
 ├── blueprints/
 ├── saves/
@@ -62,37 +62,28 @@ SMB1RANDROIDAPPDATA/
 └── settings.cfg
 ```
 
-Para instalar um resource pack, mod ou personagem, é só copiar para a pasta certa com qualquer gerenciador de arquivos.
+To install a resource pack, mod or character, copy it into the matching folder with any file manager.
 
-## ❓ Problemas comuns
+## ❓ Troubleshooting
 
-- **Removi os controles touch sem querer:** edite `SMB1RANDROIDAPPDATA/settings.cfg` e, na seção `[touch]`, troque para `mode=0`. Outra opção é conectar um controle e ir em *Settings › Android*.
-- **O jogo fechou sozinho:** mande o arquivo `Documents/SMB1R-logs/godot.log` numa [issue](../../issues).
-- **Ícones .gif de resource packs não aparecem:** a biblioteca de GIF animado não é incluída no Android. O resto do pack funciona normalmente.
+- **I turned the touch controls off by accident:** open `SMB1RANDROIDAPPDATA/settings.cfg` and set `mode=0` in the `[touch]` section. You can also connect a controller and go to *Settings › Android*.
+- **The game closed by itself:** attach `Documents/SMB1R-logs/godot.log` to an [issue](../../issues).
+- **Animated .gif resource pack icons don't show:** the animated GIF library isn't shipped on Android. Everything else in the pack still works.
 
-## 🛠️ Compilando
+## 🛠️ Building
 
-Precisa do **Godot 4.6.3-stable** com os export templates de Android, do Java 17+ e do Android SDK. O preset **Android** já está em `export_presets.cfg` (sem Gradle, arm64-v8a):
+You need **Godot 4.6.3-stable** with the Android export templates, Java 17+ and the Android SDK. The **Android** preset is already in `export_presets.cfg` (no Gradle, arm64-v8a):
 
 ```bash
 godot --headless --path . --export-release "Android" SMB1R-Android.apk
 ```
 
-Os detalhes técnicos e a lista de arquivos alterados estão em **[README-ANDROID.md](README-ANDROID.md)**.
+Technical details and the full list of changed files are in **[README-ANDROID.md](README-ANDROID.md)**.
 
-## ❤️ Créditos
+## ❤️ Credits
 
-- **Super Mario Bros. Remastered:** [JHDev2006](https://github.com/JHDev2006) e todos os contribuidores do [projeto original](https://github.com/JHDev2006/Super-Mario-Bros.-Remastered-Public). Veja `credits.txt`.
-- **Port para Android:** [Hiago248c5](https://github.com/Hiago248c5).
-- Feito com [Godot Engine](https://godotengine.org).
+- **Super Mario Bros. Remastered:** [JHDev2006](https://github.com/JHDev2006) and all contributors of the [original project](https://github.com/JHDev2006/Super-Mario-Bros.-Remastered-Public). See `credits.txt`.
+- **Android port:** [Hiago248c5](https://github.com/Hiago248c5).
+- Made with [Godot Engine](https://godotengine.org).
 
-*Super Mario Bros.* é marca registrada da Nintendo. Este é um projeto de fã, sem fins lucrativos e sem afiliação com a Nintendo. Distribuído sob a licença **GPL-3.0**, a mesma do projeto original (veja [LICENSE](LICENSE)).
-
----
-
-<details>
-<summary>🇺🇸 English</summary>
-
-Unofficial Android port of [Super Mario Bros. Remastered](https://github.com/JHDev2006/Super-Mario-Bros.-Remastered-Public). **You still need an original SMB1 NES ROM.** Features NES-style on-screen controls with adjustable opacity/size, controller support, and an `SMB1RANDROIDAPPDATA` folder in internal storage for resource packs, mods, custom characters, levels and saves. Download the APK from [Releases](../../releases). Requires Android 7.0+, arm64.
-
-</details>
+*Super Mario Bros.* is a trademark of Nintendo. This is a non-profit fan project with no affiliation with Nintendo. Licensed under **GPL-3.0**, like the original project (see [LICENSE](LICENSE)).
