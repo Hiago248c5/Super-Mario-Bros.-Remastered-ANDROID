@@ -846,6 +846,9 @@ func _physics_process(_delta: float) -> void:
 		last_sent_mask = mask
 		_send_sync(mask)
 	_correct_remote_players()
+	if input_frame % ENEMY_SYNC_EVERY_FRAMES == 0:
+		_send_enemy_states()
+	_correct_enemies()
 
 
 func _send_sync(mask: int) -> void:
@@ -1055,32 +1058,73 @@ func on_lan_level_ready(level: Node) -> void:
 	watch_level_enemies(level)
 
 
-# --- Enemy deaths (LAN) --------------------------------------------------------
-# Every device simulates the level, so the same enemies exist everywhere with the
-# same node path. When an enemy placed in the level dies on one device, the
-# others are told to kill it too.
+# --- Enemy sync (LAN) ------------------------------------------------------------
+# Every device simulates the level, so the enemies placed in it exist everywhere
+# with the same node path. Shells get a fixed name ("<Koopa>_Shell") so they can
+# be found too. On top of that:
+#  * events, sent by any device: killed, turned into a shell, shell kicked /
+#    stopped / woke up (and despawns, decided by the host);
+#  * the host sends the position of the enemies around the screen 10 times per
+#    second and the other devices correct theirs smoothly.
+
+const ENEMY_SYNC_EVERY_FRAMES := 6
+const ENEMY_SNAP_DISTANCE := 40.0
+const ENEMY_CORRECTION := 0.15
+const ENEMY_MAX_STEP := 3.0
+
+var net_entities := {}        ## path -> node
+var enemy_targets := {}       ## path -> {"pos", "vel", "dir", "time"}
+
 
 func watch_level_enemies(level: Node) -> void:
+	net_entities.clear()
+	enemy_targets.clear()
 	for enemy in get_tree().get_nodes_in_group("Enemies"):
-		if enemy.owner == level and not enemy.tree_exiting.is_connected(_on_enemy_exiting):
-			enemy.tree_exiting.connect(_on_enemy_exiting.bind(enemy, String(level.get_path_to(enemy))))
+		if enemy.owner == level:
+			register_net_entity(enemy)
 
 
-func _on_enemy_exiting(enemy: Node, path: String) -> void:
+func register_net_entity(node: Node) -> void:
+	if not is_lan() or not is_instance_valid(Global.current_level) or not node.is_inside_tree():
+		return
+	var path := String(Global.current_level.get_path_to(node))
+	node.set_meta("coop_path", path)
+	net_entities[path] = node
+	if not node.tree_exiting.is_connected(_on_entity_exiting):
+		node.tree_exiting.connect(_on_entity_exiting.bind(node))
+
+
+func _level_hash() -> int:
+	return Global.current_level.scene_file_path.hash() if is_instance_valid(Global.current_level) else 0
+
+
+func _get_entity(level_hash: int, path: String) -> Node:
+	if not in_play() or not is_instance_valid(Global.current_level) or _level_hash() != level_hash:
+		return null
+	var node: Node = Global.current_level.get_node_or_null(NodePath(path))
+	if node == null or node.is_queued_for_deletion():
+		return null
+	return node
+
+
+func _on_entity_exiting(node: Node) -> void:
+	var path: String = node.get_meta("coop_path", "")
+	if net_entities.get(path) == node:
+		net_entities.erase(path)
 	if not is_lan() or peer == null or not in_play():
 		return
-	if enemy.get_meta("coop_remote_kill", false):
+	if node.get_meta("coop_remote", false) or node.get_meta("coop_handled", false):
 		return
-	# Deaths use queue_free(); unloading the level frees the level root instead.
-	if not enemy.is_queued_for_deletion():
-		return
-	# Enemies that despawn off screen aren't deaths.
-	if not is_on_screen(enemy.global_position):
+	# Deaths and despawns use queue_free(); unloading the level frees the level root.
+	if not node.is_queued_for_deletion():
 		return
 	var level: Node = Global.current_level
 	if not is_instance_valid(level) or level.is_queued_for_deletion():
 		return
-	rpc("rpc_enemy_killed", level.scene_file_path.hash(), path, enemy.global_position)
+	if is_on_screen(node.global_position):
+		rpc("rpc_entity_removed", _level_hash(), path, node.global_position, "kill")
+	elif is_host:
+		rpc("rpc_entity_removed", _level_hash(), path, node.global_position, "despawn")
 
 
 func is_on_screen(pos: Vector2, margin := 32.0) -> bool:
@@ -1093,29 +1137,178 @@ func is_on_screen(pos: Vector2, margin := 32.0) -> bool:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func rpc_enemy_killed(level_hash: int, path: String, sender_enemy_pos: Vector2) -> void:
-	if not in_play() or not is_instance_valid(Global.current_level):
+func rpc_entity_removed(level_hash: int, path: String, sender_pos: Vector2, kind: String) -> void:
+	var node := _get_entity(level_hash, path)
+	if node == null:
 		return
-	if Global.current_level.scene_file_path.hash() != level_hash:
+	node.set_meta("coop_remote", true)
+	if kind == "despawn":
+		node.queue_free()
 		return
-	var enemy: Node = Global.current_level.get_node_or_null(NodePath(path))
-	if enemy == null or enemy.is_queued_for_deletion() or not enemy.is_in_group("Enemies"):
-		return
-	enemy.set_meta("coop_remote_kill", true)
-	# Use the enemy's own death (knocked off the screen) so it looks like it does
-	# when hit by a fireball or a shell.
-	if enemy.has_method("die_from_object"):
+	# The enemy's own death (knocked off the screen), like a fireball or shell hit.
+	if node.has_method("die_from_object"):
 		var hit_from := Node2D.new()
-		var side := signf(enemy.global_position.x - sender_enemy_pos.x)
-		hit_from.position = enemy.global_position - Vector2((side if side != 0.0 else 1.0) * 8.0, 0.0)
-		enemy.die_from_object(hit_from)
+		var side := signf(node.global_position.x - sender_pos.x)
+		hit_from.position = node.global_position - Vector2((side if side != 0.0 else 1.0) * 8.0, 0.0)
+		node.die_from_object(hit_from)
 		hit_from.queue_free()
 	else:
-		enemy.queue_free()
-	AudioManager.play_sfx("kick", enemy.global_position)
+		node.queue_free()
+	AudioManager.play_sfx("kick", node.global_position)
 	# The host's score is the one shared with everybody: count the kill there too.
 	if is_host:
 		Global.score += 100
+
+
+# Hooks called by KoopaTroopa.gd / ShellClass.gd ----------------------------------
+
+## A Koopa turned into a shell (stomped or hit from below).
+func on_shell_spawned(koopa: Node, shell: Node, flipped: bool, launch: bool) -> void:
+	if not is_lan() or not in_play():
+		return
+	register_net_entity(shell)
+	koopa.set_meta("coop_handled", true)
+	if koopa.get_meta("coop_remote", false) or not koopa.has_meta("coop_path"):
+		return
+	rpc("rpc_koopa_shelled", _level_hash(), koopa.get_meta("coop_path"), koopa.global_position, int(koopa.direction), flipped, launch)
+
+
+func on_shell_kicked(shell: Node) -> void:
+	if not is_lan() or not in_play() or not shell.has_meta("coop_path"):
+		return
+	rpc("rpc_shell_kicked", _level_hash(), shell.get_meta("coop_path"), shell.global_position, int(shell.direction))
+
+
+func on_shell_stopped(shell: Node) -> void:
+	if not is_lan() or not in_play() or not shell.has_meta("coop_path"):
+		return
+	rpc("rpc_shell_stopped", _level_hash(), shell.get_meta("coop_path"), shell.global_position)
+
+
+## The shell woke up and the Koopa came back.
+func on_shell_woke(shell: Node, koopa: Node) -> void:
+	if not is_lan() or not in_play():
+		return
+	shell.set_meta("coop_handled", true)
+	register_net_entity(koopa)
+	if shell.get_meta("coop_remote", false) or not shell.has_meta("coop_path"):
+		return
+	rpc("rpc_shell_woke", _level_hash(), shell.get_meta("coop_path"), shell.global_position)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_koopa_shelled(level_hash: int, path: String, pos: Vector2, dir: int, flipped: bool, launch: bool) -> void:
+	var koopa := _get_entity(level_hash, path)
+	if koopa == null or not koopa.has_method("summon_shell"):
+		return
+	koopa.set_meta("coop_remote", true)
+	koopa.global_position = pos
+	koopa.direction = dir
+	if not launch:
+		AudioManager.play_sfx("enemy_stomp", pos)
+	koopa.summon_shell(flipped, launch)
+	koopa.queue_free()
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_shell_kicked(level_hash: int, path: String, pos: Vector2, dir: int) -> void:
+	var shell := _get_entity(level_hash, path)
+	if shell == null or not shell.has_method("kick"):
+		return
+	shell.global_position = pos
+	shell.direction = dir
+	shell.moving = true
+	shell.moving_time = 0.0
+	shell.wake_meter = 0.0
+	shell.update_hitbox()
+	AudioManager.play_sfx("kick", pos)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_shell_stopped(level_hash: int, path: String, pos: Vector2) -> void:
+	var shell := _get_entity(level_hash, path)
+	if shell == null or not shell.has_method("kick"):
+		return
+	shell.global_position = pos
+	shell.moving = false
+	shell.velocity.x = 0.0
+	AudioManager.play_sfx("enemy_stomp", pos)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_shell_woke(level_hash: int, path: String, pos: Vector2) -> void:
+	var shell := _get_entity(level_hash, path)
+	if shell == null or not shell.has_method("summon_original_entity"):
+		return
+	shell.set_meta("coop_remote", true)
+	shell.global_position = pos
+	shell.summon_original_entity()
+
+
+# Position correction ---------------------------------------------------------------
+
+func _send_enemy_states() -> void:
+	if not is_host or not is_instance_valid(Global.current_level):
+		return
+	var paths := PackedStringArray()
+	var positions := PackedVector2Array()
+	var velocities := PackedVector2Array()
+	var dirs := PackedInt32Array()
+	for path in net_entities:
+		var node: Node = net_entities[path]
+		if not is_instance_valid(node) or node.is_queued_for_deletion() or not node.is_inside_tree():
+			continue
+		if not is_near_a_player(node.global_position):
+			continue
+		paths.append(path)
+		positions.append(node.global_position)
+		velocities.append(node.velocity if "velocity" in node else Vector2.ZERO)
+		dirs.append(int(node.direction) if "direction" in node else 0)
+	if not paths.is_empty():
+		rpc("rpc_enemy_states", _level_hash(), paths, positions, velocities, dirs)
+
+
+## Around the players (a bit more than one screen), whatever each phone's camera shows.
+func is_near_a_player(pos: Vector2) -> bool:
+	for p in get_active_players():
+		var d: Vector2 = (pos - p.global_position).abs()
+		if d.x < 400.0 and d.y < 260.0:
+			return true
+	return false
+
+
+@rpc("authority", "call_remote", "unreliable_ordered", GLOBALS_CHANNEL)
+func rpc_enemy_states(level_hash: int, paths: PackedStringArray, positions: PackedVector2Array, velocities: PackedVector2Array, dirs: PackedInt32Array) -> void:
+	if not in_play() or _level_hash() != level_hash:
+		return
+	var now := Time.get_ticks_msec()
+	for i in paths.size():
+		enemy_targets[paths[i]] = {"pos": positions[i], "vel": velocities[i], "dir": dirs[i], "time": now}
+
+
+func _correct_enemies() -> void:
+	if is_host or enemy_targets.is_empty() or not is_instance_valid(Global.current_level):
+		return
+	var now := Time.get_ticks_msec()
+	var latency := latency_to(0)
+	for path in enemy_targets.keys():
+		var t: Dictionary = enemy_targets[path]
+		var age := (now - int(t.time)) / 1000.0
+		if age > 0.5:
+			enemy_targets.erase(path)
+			continue
+		var node: Node = Global.current_level.get_node_or_null(NodePath(path))
+		if node == null or node.is_queued_for_deletion() or not (node is CharacterBody2D):
+			continue
+		var target: Vector2 = t.pos + t.vel * minf(age + latency, 0.15)
+		var error: Vector2 = target - node.global_position
+		if error.length() > ENEMY_SNAP_DISTANCE:
+			node.global_position = target
+			node.reset_physics_interpolation()
+		elif error.length() > 0.5:
+			node.global_position += (error * ENEMY_CORRECTION).limit_length(ENEMY_MAX_STEP)
+		if "direction" in node and int(t.dir) != 0:
+			node.direction = int(t.dir)
 
 
 func send_level_goto(path: String, with_transition: bool) -> void:

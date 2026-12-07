@@ -32,7 +32,7 @@ Play with **up to 4 players**, on one device or on up to 4 phones on the same Wi
 - 🫧 **Bubbles:** if you die while another player is still alive, you come back **inside a bubble** that floats to the nearest player. Touch them (or press jump next to them) to pop it.
 - ❤️ **Lives for each player**, shown on both the **classic** and the **modern** HUD and on the world screen. Extra lives (1-UPs, 100 coins…) go to everyone.
 - 💀 Out of lives? You sit out the rest of the level and come back in the next one with 1 life. **Game over** only when everybody is out of lives.
-- On LAN, when a player defeats an enemy, it's defeated on every phone too.
+- On LAN the enemies are synced between phones: defeated enemies, shells (stomped, kicked, stopped, waking up), despawns, and the position of the enemies around the players (the host is the reference).
 - Co-op works in the story campaigns (and custom levels in local co-op). After setting up the players, start a game from **PLAY GAME** as usual; on LAN the other phones follow the host into every level.
 
 > [!TIP]

@@ -50,6 +50,7 @@ func on_player_stomped_on(stomped_player: Player) -> void:
 	else:
 		DiscoLevel.combo_meter += 10
 		moving = false
+		Coop.on_shell_stopped(self)
 		AudioManager.play_sfx("enemy_stomp", global_position)
 		stomped_player.enemy_bounce_off(true, moving_time > 0.1)
 
@@ -96,6 +97,7 @@ func kick(hit_player: Player) -> void:
 	DiscoLevel.combo_meter += 25
 	moving = true
 	moving_time = 0.0
+	Coop.on_shell_kicked(self)
 	hit_player.kick_anim()
 	if can_air_kick:
 		$ScoreNoteSpawner.spawn_note(8000)
@@ -136,7 +138,11 @@ func handle_waking(delta: float) -> void:
 func summon_original_entity() -> void:
 	old_entity.global_position = global_position
 	old_entity.times_kicked = times_kicked
+	# Co-op: the Koopa comes back with its original name (same node on every phone).
+	if String(name).ends_with("_Shell"):
+		old_entity.name = String(name).trim_suffix("_Shell")
 	add_sibling(old_entity)
+	Coop.on_shell_woke(self, old_entity)
 	queue_free()
 
 func handle_block_collision() -> void:

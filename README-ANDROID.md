@@ -106,6 +106,7 @@ Changed:
 - `LevelClass.gd`: re-enables `spawn_in_extra_players()` (the game's original multiplayer hook).
 - `CameraHandler.gd`: players in a bubble or out of lives don't move the camera.
 - `PipeArea.gd`: players out of lives don't come out of pipes.
+- `KoopaTroopa.gd`, `ShellClass.gd`: shells get a fixed name (`<Koopa>_Shell`) and report kicks, stops and waking up to `Coop` (LAN enemy sync).
 - `GameHUD.gd`, `LevelTransition.gd`: per-player lives.
 - `TitleScreen.tscn/.gd`: CO-OP entry in Extras.
 - `GameOver.gd`, `SaveManager.gd`: reset co-op lives.

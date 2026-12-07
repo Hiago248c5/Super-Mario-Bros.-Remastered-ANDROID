@@ -93,7 +93,10 @@ func summon_shell(flipped := false, launch := false) -> void:
 		shell.can_air_kick = true
 		shell.velocity = Vector2(50 * direction, -150)
 	shell.global_position = global_position
+	# Co-op: a fixed name so the shell is the same node on every phone.
+	shell.name = String(name) + "_Shell"
 	if $TrackJoint.is_attached:
 		get_parent().owner.add_sibling(shell)
 	else:
 		add_sibling(shell)
+	Coop.on_shell_spawned(self, shell, flipped, launch)
