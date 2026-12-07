@@ -1052,6 +1052,70 @@ func _watch_scene_changes() -> void:
 func on_lan_level_ready(level: Node) -> void:
 	if is_host:
 		send_level_goto(level.scene_file_path, false)
+	watch_level_enemies(level)
+
+
+# --- Enemy deaths (LAN) --------------------------------------------------------
+# Every device simulates the level, so the same enemies exist everywhere with the
+# same node path. When an enemy placed in the level dies on one device, the
+# others are told to kill it too.
+
+func watch_level_enemies(level: Node) -> void:
+	for enemy in get_tree().get_nodes_in_group("Enemies"):
+		if enemy.owner == level and not enemy.tree_exiting.is_connected(_on_enemy_exiting):
+			enemy.tree_exiting.connect(_on_enemy_exiting.bind(enemy, String(level.get_path_to(enemy))))
+
+
+func _on_enemy_exiting(enemy: Node, path: String) -> void:
+	if not is_lan() or peer == null or not in_play():
+		return
+	if enemy.get_meta("coop_remote_kill", false):
+		return
+	# Deaths use queue_free(); unloading the level frees the level root instead.
+	if not enemy.is_queued_for_deletion():
+		return
+	# Enemies that despawn off screen aren't deaths.
+	if not is_on_screen(enemy.global_position):
+		return
+	var level: Node = Global.current_level
+	if not is_instance_valid(level) or level.is_queued_for_deletion():
+		return
+	rpc("rpc_enemy_killed", level.scene_file_path.hash(), path, enemy.global_position)
+
+
+func is_on_screen(pos: Vector2, margin := 32.0) -> bool:
+	var camera := get_viewport().get_camera_2d()
+	if camera == null:
+		return false
+	var size := get_viewport().get_visible_rect().size
+	var rect := Rect2(camera.get_screen_center_position() - size / 2.0, size).grow(margin)
+	return rect.has_point(pos)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_enemy_killed(level_hash: int, path: String, sender_enemy_pos: Vector2) -> void:
+	if not in_play() or not is_instance_valid(Global.current_level):
+		return
+	if Global.current_level.scene_file_path.hash() != level_hash:
+		return
+	var enemy: Node = Global.current_level.get_node_or_null(NodePath(path))
+	if enemy == null or enemy.is_queued_for_deletion() or not enemy.is_in_group("Enemies"):
+		return
+	enemy.set_meta("coop_remote_kill", true)
+	# Use the enemy's own death (knocked off the screen) so it looks like it does
+	# when hit by a fireball or a shell.
+	if enemy.has_method("die_from_object"):
+		var hit_from := Node2D.new()
+		var side := signf(enemy.global_position.x - sender_enemy_pos.x)
+		hit_from.position = enemy.global_position - Vector2((side if side != 0.0 else 1.0) * 8.0, 0.0)
+		enemy.die_from_object(hit_from)
+		hit_from.queue_free()
+	else:
+		enemy.queue_free()
+	AudioManager.play_sfx("kick", enemy.global_position)
+	# The host's score is the one shared with everybody: count the kill there too.
+	if is_host:
+		Global.score += 100
 
 
 func send_level_goto(path: String, with_transition: bool) -> void:
