@@ -87,7 +87,7 @@ To install a resource pack, mod or character, copy it into the matching folder w
 ## ❓ Troubleshooting
 
 - **I turned the touch controls off by accident:** open `SMB1RANDROIDAPPDATA/settings.cfg` and set `mode=0` in the `[touch]` section. You can also connect a controller and go to *Settings › Android*.
-- **The game closed by itself:** attach `Documents/SMB1R-logs/godot.log` to an [issue](../../issues).
+- **The game closed by itself:** attach `Documents/SMB1R-Coop-logs/godot.log` (Co-op Edition) or `Documents/SMB1R-logs/godot.log` (normal version) to an [issue](../../issues).
 - **Animated .gif resource pack icons don't show:** the animated GIF library isn't shipped on Android. Everything else in the pack still works.
 
 ## 🛠️ Building

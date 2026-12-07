@@ -51,7 +51,7 @@ TouchControls="*res://Scripts/Android/TouchControls.gd"
 [debug]
 
 file_logging/enable_file_logging.android=true
-file_logging/log_path.android="/storage/emulated/0/Documents/SMB1R-logs/godot.log"
+file_logging/log_path.android="/storage/emulated/0/Documents/SMB1R-Coop-logs/godot.log"
 
 gdscript/warnings/unused_signal=0
 gdscript/warnings/narrowing_conversion=0
