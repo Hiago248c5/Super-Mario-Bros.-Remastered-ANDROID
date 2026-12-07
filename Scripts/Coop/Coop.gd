@@ -18,7 +18,7 @@ enum Mode { NONE, LOCAL, LAN }
 const MAX_PLAYERS := 4
 const PORT := 24690
 const DISCOVERY_PORT := 24691
-const PROTOCOL := "SMB1R_COOP_1"
+const PROTOCOL := "SMB1R_COOP_2"
 const STARTING_LIVES := 3
 const PLAYER_SCENE := "res://Scenes/Prefabs/Entities/Player.tscn"
 ## Game classes are reached through their scripts at runtime (never as static
@@ -37,6 +37,19 @@ const BUBBLE_STATE_PATH := "res://Scripts/Coop/CoopBubbleState.gd"
 const TAG_PATH := "res://Scripts/Coop/CoopPlayerTag.gd"
 const HUD_PATH := "res://Scripts/Coop/CoopLivesHUD.gd"
 ## States in which the position of a remote player is never corrected.
+## Network sync (LAN). Inputs and state travel together in one unreliable
+## packet, on their own ENet channel so a lost reliable message (deaths, level
+## changes) never holds them back.
+const SYNC_EVERY_FRAMES := 2          ## 30 packets per second
+const SYNC_CHANNEL := 1
+const GLOBALS_CHANNEL := 2
+## Remote players are shown INTERP_DELAY_MS in the past, interpolated between
+## two real snapshots of their owner (snapshot interpolation): smooth movement
+## whatever the Wi-Fi jitter, at the cost of ~0.1 s of visual delay.
+const INTERP_DELAY_MS := 100
+const MAX_EXTRAPOLATION_MS := 150
+const SNAP_DISTANCE := 64.0           ## farther than this: teleport (respawns, warps)
+const SNAPSHOT_BUFFER := 32
 const NO_CORRECTION_STATES := ["Pipe", "FlagPole", "LevelExit", "Dead", "CoopBubble", "PipeCutscene", "Climb"]
 
 signal lobby_changed
@@ -60,6 +73,10 @@ var found_hosts := {}             ## ip -> {"name", "players", "time"}
 var last_sent_mask := -1
 var input_frame := 0
 var remote_masks := [0, 0, 0, 0]
+var remote_seq := [-1, -1, -1, -1]
+var remote_snapshots := [[], [], [], []]   ## slot -> [{"stamp", "pos", "vel", "state", "dir", "power"}]
+var clock_offset := [INF, INF, INF, INF]   ## slot -> local msec - sender msec (minimum seen)
+var sync_seq := 0
 var remote_paused := false
 var last_local_paused := false
 var last_scene: Node = null
@@ -341,6 +358,9 @@ func apply_lan_input_map() -> void:
 		for base in INPUT_ACTIONS:
 			InputMap.action_erase_events(base + "_" + str(s))
 	remote_masks = [0, 0, 0, 0]
+	remote_seq = [-1, -1, -1, -1]
+	remote_snapshots = [[], [], [], []]
+	clock_offset = [INF, INF, INF, INF]
 
 
 # =============================================================================
@@ -699,7 +719,7 @@ func _on_peer_disconnected(id: int) -> void:
 
 
 func _on_connected_to_server() -> void:
-	rpc_id(1, "rpc_request_join", device_name(), Global.version_number, int(Global.player_characters[0]))
+	rpc_id(1, "rpc_request_join", device_name(), Global.version_number + "/" + PROTOCOL, int(Global.player_characters[0]))
 
 
 func _on_connection_failed() -> void:
@@ -722,7 +742,7 @@ func rpc_request_join(player_name: String, version: String, character: int) -> v
 	if not is_host:
 		return
 	var sender := multiplayer.get_remote_sender_id()
-	if version != Global.version_number:
+	if version != Global.version_number + "/" + PROTOCOL:
 		rpc_id(sender, "rpc_join_refused", "VERSION MISMATCH (HOST " + Global.version_number + ")")
 		return
 	var free_slot := -1
@@ -808,6 +828,7 @@ func _process(delta: float) -> void:
 			sync_timer = 1.0
 			if in_play() and is_instance_valid(Global.current_level):
 				rpc("rpc_globals", Global.time, Global.score, Global.coins, lives)
+	_update_rtt()
 
 
 func _physics_process(_delta: float) -> void:
@@ -818,24 +839,68 @@ func _physics_process(_delta: float) -> void:
 	for i in INPUT_ACTIONS.size():
 		if Input.is_action_pressed(INPUT_ACTIONS[i] + "_0"):
 			mask |= 1 << i
-	if mask != last_sent_mask or input_frame % 10 == 0:
+	# Send right away when a button changes (lowest latency), otherwise 30 times
+	# per second. Every packet carries the full button mask, so a lost packet
+	# is fixed by the next one.
+	if mask != last_sent_mask or input_frame % SYNC_EVERY_FRAMES == 0:
 		last_sent_mask = mask
-		rpc("rpc_input", my_slot, mask)
-	if input_frame % 6 == 0:
-		var p := get_player(my_slot)
-		if p != null and is_instance_valid(Global.current_level):
-			rpc("rpc_player_state", my_slot, Global.current_level.scene_file_path, p.global_position, p.velocity, p.power_state.get_index(), p.state_machine.get_state(), p.direction)
+		_send_sync(mask)
+	_correct_remote_players()
 
 
-@rpc("any_peer", "call_remote", "unreliable_ordered")
-func rpc_input(slot: int, mask: int) -> void:
+func _send_sync(mask: int) -> void:
+	var p := get_player(my_slot)
+	if p == null or not is_instance_valid(Global.current_level) or not p.is_node_ready():
+		return
+	sync_seq += 1
+	rpc("rpc_sync", my_slot, sync_seq, Time.get_ticks_msec(), mask, Global.current_level.scene_file_path.hash(), p.global_position, p.velocity, p.power_state.get_index(), p.state_machine.get_state(), p.direction)
+
+
+## Testing only: SMB1R_FAKE_LAG (ms) and SMB1R_FAKE_LOSS (%) simulate Wi-Fi.
+var fake_lag_ms := int(OS.get_environment("SMB1R_FAKE_LAG"))
+var fake_loss := int(OS.get_environment("SMB1R_FAKE_LOSS"))
+
+
+@rpc("any_peer", "call_remote", "unreliable", SYNC_CHANNEL)
+func rpc_sync(slot: int, seq: int, stamp: int, mask: int, level_hash: int, pos: Vector2, vel: Vector2, power_idx: int, state_name: String, dir: int) -> void:
+	if fake_lag_ms > 0 or fake_loss > 0:
+		if randi() % 100 < fake_loss:
+			return
+		var jitter := randi_range(-fake_lag_ms / 3, fake_lag_ms / 3)
+		get_tree().create_timer((fake_lag_ms + jitter) / 1000.0, true, true).timeout.connect(_receive_sync.bind(slot, seq, stamp, mask, level_hash, pos, vel, power_idx, state_name, dir))
+		return
+	_receive_sync(slot, seq, stamp, mask, level_hash, pos, vel, power_idx, state_name, dir)
+
+
+func _receive_sync(slot: int, seq: int, stamp: int, mask: int, level_hash: int, pos: Vector2, vel: Vector2, power_idx: int, state_name: String, dir: int) -> void:
 	if slot == my_slot or slot < 0 or slot >= MAX_PLAYERS:
 		return
-	var vid := input_id_for_slot(slot)
+	# Unreliable packets can arrive out of order: keep only the newest one.
+	if seq <= remote_seq[slot] and remote_seq[slot] - seq < 100000:
+		return
+	remote_seq[slot] = seq
+	_apply_remote_mask(slot, mask)
+	if not in_play() or not is_instance_valid(Global.current_level):
+		return
+	if Global.current_level.scene_file_path.hash() != level_hash:
+		remote_snapshots[slot] = []
+		return
+	# Clock offset between the two devices (plus the smallest network delay).
+	var offset := float(Time.get_ticks_msec() - stamp)
+	if offset < clock_offset[slot]:
+		clock_offset[slot] = offset
+	var buffer: Array = remote_snapshots[slot]
+	buffer.append({"stamp": stamp, "pos": pos, "vel": vel, "state": state_name, "dir": dir, "power": power_idx})
+	if buffer.size() > SNAPSHOT_BUFFER:
+		buffer.pop_front()
+
+
+func _apply_remote_mask(slot: int, mask: int) -> void:
 	var old_mask: int = remote_masks[slot]
 	if old_mask == mask:
 		return
 	remote_masks[slot] = mask
+	var vid := input_id_for_slot(slot)
 	for i in INPUT_ACTIONS.size():
 		var was := (old_mask >> i) & 1
 		var now := (mask >> i) & 1
@@ -847,34 +912,93 @@ func rpc_input(slot: int, mask: int) -> void:
 			Input.parse_input_event(ev)
 
 
-@rpc("any_peer", "call_remote", "unreliable_ordered")
-func rpc_player_state(slot: int, level_path: String, pos: Vector2, vel: Vector2, power_idx: int, state_name: String, dir: int) -> void:
-	if slot == my_slot or not in_play() or not is_instance_valid(Global.current_level):
+## Every physics frame, place each remote player where its owner was
+## INTERP_DELAY_MS ago, interpolated between the two snapshots around that time.
+func _correct_remote_players() -> void:
+	var now := Time.get_ticks_msec()
+	for slot in MAX_PLAYERS:
+		if slot == my_slot:
+			continue
+		var buffer: Array = remote_snapshots[slot]
+		if buffer.is_empty():
+			continue
+		# The minimum offset slowly relaxes so clock drift and route changes are followed.
+		clock_offset[slot] += 0.02
+		var p := get_player(slot)
+		if p == null or not p.is_node_ready():
+			continue
+		if is_bubbled(p) or is_out(p) or p.get_meta("coop_hidden", false):
+			continue
+		var newest: Dictionary = buffer[buffer.size() - 1]
+		if NO_CORRECTION_STATES.has(p.state_machine.get_state()) or NO_CORRECTION_STATES.has(newest.state):
+			continue
+		var render_time: float = now - clock_offset[slot] - INTERP_DELAY_MS
+		var target: Vector2
+		var target_vel: Vector2
+		var ref: Dictionary = newest
+		if render_time >= float(newest.stamp):
+			var ahead := minf(render_time - float(newest.stamp), MAX_EXTRAPOLATION_MS) / 1000.0
+			target = newest.pos + newest.vel * ahead
+			target_vel = newest.vel
+		elif render_time <= float(buffer[0].stamp):
+			ref = buffer[0]
+			target = ref.pos
+			target_vel = ref.vel
+		else:
+			var i := buffer.size() - 1
+			while i > 0 and float(buffer[i - 1].stamp) > render_time:
+				i -= 1
+			var a: Dictionary = buffer[i - 1]
+			var b: Dictionary = buffer[i]
+			var span := maxf(float(b.stamp - a.stamp), 1.0)
+			var w := clampf((render_time - float(a.stamp)) / span, 0.0, 1.0)
+			target = a.pos.lerp(b.pos, w)
+			target_vel = a.vel.lerp(b.vel, w)
+			ref = a if w < 0.5 else b
+		# Power-up state
+		if p.power_state.get_index() != int(ref.power) and not p.transforming:
+			var states: Node = p.get_node("PowerStates")
+			if int(ref.power) >= 0 and int(ref.power) < states.get_child_count():
+				p.power_state = states.get_child(int(ref.power))
+				Global.player_power_states[slot] = str(ref.power)
+				p.set_power_state_frame()
+		if p.global_position.distance_to(target) > SNAP_DISTANCE:
+			p.reset_physics_interpolation()
+		p.global_position = target
+		p.velocity = target_vel
+		p.direction = int(ref.dir)
+
+
+# --- Latency -----------------------------------------------------------------
+
+var rtt_by_peer := {}     ## peer id -> round trip time in seconds
+var rtt_timer := 0.0
+
+
+func _update_rtt() -> void:
+	rtt_timer -= get_process_delta_time()
+	if rtt_timer > 0.0 or peer == null:
 		return
-	if Global.current_level.scene_file_path != level_path:
-		return
-	var p := get_player(slot)
-	if p == null or not p.is_node_ready():
-		return
-	if is_bubbled(p) or is_out(p) or p.get_meta("coop_hidden", false):
-		return
-	if NO_CORRECTION_STATES.has(p.state_machine.get_state()) or NO_CORRECTION_STATES.has(state_name):
-		return
-	# Power state
-	if p.power_state.get_index() != power_idx and not p.transforming:
-		var states: Node = p.get_node("PowerStates")
-		if power_idx >= 0 and power_idx < states.get_child_count():
-			p.power_state = states.get_child(power_idx)
-			Global.player_power_states[slot] = str(power_idx)
-			p.set_power_state_frame()
-	var dist: float = p.global_position.distance_to(pos)
-	if dist > 24.0:
-		p.global_position = pos
-		p.velocity = vel
-		p.reset_physics_interpolation()
-	elif dist > 1.5:
-		p.global_position = p.global_position.lerp(pos, 0.35)
-	p.direction = dir
+	rtt_timer = 0.5
+	for slot in MAX_PLAYERS:
+		var peer_id: int = int(slots[slot].peer)
+		if peer_id == 0 or (is_host and peer_id == 1):
+			continue
+		var target_id := peer_id if is_host else 1
+		var enet_peer := peer.get_peer(target_id)
+		if enet_peer != null:
+			rtt_by_peer[target_id] = enet_peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) / 1000.0
+
+
+## One way delay of packets coming from the player in that slot.
+func latency_to(slot: int) -> float:
+	var server_rtt: float = rtt_by_peer.get(1, 0.03)
+	if is_host:
+		return float(rtt_by_peer.get(int(slots[slot].peer), 0.03)) / 2.0
+	if slot == 0:
+		return server_rtt / 2.0
+	# Another client: relayed by the host (client -> host -> me).
+	return server_rtt
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -899,7 +1023,7 @@ func rpc_bubble_pop(slot: int, pos: Vector2) -> void:
 	do_pop(p)
 
 
-@rpc("authority", "call_remote", "unreliable_ordered")
+@rpc("authority", "call_remote", "unreliable_ordered", GLOBALS_CHANNEL)
 func rpc_globals(time: int, score: int, coins: int, new_lives: Array) -> void:
 	if not in_play():
 		return
