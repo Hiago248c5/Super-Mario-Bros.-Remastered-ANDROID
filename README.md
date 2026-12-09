@@ -64,6 +64,10 @@ The editor has its own touch toolbar in the top-right corner:
 | **UNDO** / **REDO** | Undo / redo |
 | **LAYER** | Switch to the next layer |
 
+### Update check
+
+The title screen checks the [releases of this repository](https://github.com/Hiago248c5/Super-Mario-Bros.-Remastered-ANDROID/releases) and shows **LATEST** or **OUTDATED** in the bottom-left corner. When it says OUTDATED, tap it to open the releases page. The normal and co-op editions are checked separately (co-op tags contain `coop`).
+
 ## 📂 The SMB1RANDROIDAPPDATA folder
 
 ```

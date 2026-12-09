@@ -58,6 +58,8 @@ const ROM_PACK_NAME := "BaseAssets"
 const ROM_ASSETS_VERSION := 9
 
 var server_version := -1
+## Android port: result of the update check against the Android repo releases.
+var android_update_state := -1
 var current_version := -1
 var current_snapshot := ""
 var version_number := ""
@@ -580,6 +582,14 @@ func on_score_sfx_finished() -> void:
 func get_server_version() -> void:
 	var http = HTTPRequest.new()
 	add_child(http)
+	# Android port: check our own GitHub releases instead of the original game.
+	http.timeout = 15.0
+	http.request_completed.connect(func(_result, response_code, _headers, body):
+		android_update_state = preload("res://Scripts/Android/AndroidVersion.gd").evaluate(response_code, body)
+		http.queue_free())
+	if http.request(preload("res://Scripts/Android/AndroidVersion.gd").RELEASES_API, ["Accept: application/vnd.github+json", "User-Agent: SMB1R-Android"], HTTPClient.METHOD_GET) != OK:
+		android_update_state = 3
+	return
 	var url = VERSION_CHECK_URL
 	if is_snapshot:
 		url = SNAPSHOT_CHECK_URL
