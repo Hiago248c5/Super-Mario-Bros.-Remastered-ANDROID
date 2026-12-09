@@ -155,6 +155,10 @@ static func set_stack_level_name(new_level_name := "") -> String:
 
 func _ready() -> void:
 	Global.level_editor = self
+	# Android: touch toolbar (items menu, play, draw/erase/fill/move/edit/pick, ...)
+	var touch_bar_script = load("res://Scripts/Android/EditorTouchBar.gd")
+	if touch_bar_script.is_wanted():
+		add_child(touch_bar_script.new())
 	$TileMenu.hide()
 	EntityIDMapper.load_entity_map()
 	DiscordManager.set_discord_status("In The Level Editor...")

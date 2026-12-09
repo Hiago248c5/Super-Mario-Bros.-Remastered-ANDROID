@@ -68,6 +68,23 @@ Play with **up to 4 players**, on one device or on up to 4 phones on the same Wi
 | **SELECT** | — | Cancel |
 | Android back button | Pause | Back |
 
+### Level editor on touch
+
+The editor has its own touch toolbar in the top-right corner:
+
+| Button | What it does |
+|---|---|
+| **ITEMS** / **CLOSE** | Open / close the items menu (the `E` key on PC) |
+| **PLAY** / **STOP** | Playtest the level / go back to editing |
+| **DRAW** | Place the selected item (tap or drag) |
+| **ERASE** | Remove items (tap or drag) |
+| **FILL** | Drag a rectangle to fill it with the selected item |
+| **MOVE** | Drag to move the camera around the level |
+| **EDIT** | Tap an item to open its properties |
+| **PICK** | Tap an item to select it (eyedropper) |
+| **UNDO** / **REDO** | Undo / redo |
+| **LAYER** | Switch to the next layer |
+
 ## 📂 The SMB1RANDROIDAPPDATA folder
 
 ```
