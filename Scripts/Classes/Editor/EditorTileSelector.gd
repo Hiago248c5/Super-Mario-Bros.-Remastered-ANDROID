@@ -62,6 +62,9 @@ func set_second_icon_texture():
 
 
 func on_pressed() -> void:
+	# Android: holding a "+" item cycles its variants instead of picking it.
+	if get_parent() is EditorSelectorScroller and get_parent().consume_long_press():
+		return
 	tile_selected.emit(self)
 
 

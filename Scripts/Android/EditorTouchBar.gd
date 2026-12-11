@@ -129,6 +129,11 @@ func _on_menu() -> void:
 		editor.open_tile_menu()
 	elif _is("TILE_MENU"):
 		editor.close_tile_menu()
+	elif _is("MODIFYING_TILE"):
+		# Properties panel (EDIT tool): there is no E / Esc key on a phone.
+		var m = editor.get_node("%TileModifierMenu")
+		if m.active and m.can_exit:
+			m.close()
 	elif _is("SELECTING_TILE_SCENE"):
 		editor.close_tile_menu()
 		editor.current_state = editor.EditorState.MODIFYING_TILE
@@ -243,7 +248,7 @@ func _release_held() -> void:
 
 func _update_visibility() -> void:
 	var playtesting := _is("PLAYTESTING")
-	var menu_state := _is("TILE_MENU") or _is("SELECTING_TILE_SCENE")
+	var menu_state := _is("TILE_MENU") or _is("SELECTING_TILE_SCENE") or _is("MODIFYING_TILE")
 	var full := _is("IDLE") or _is("CONNECTING")
 	root.visible = full or playtesting or menu_state
 	for id in buttons:

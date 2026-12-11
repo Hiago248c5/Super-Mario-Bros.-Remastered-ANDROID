@@ -7,7 +7,7 @@ extends RefCounted
 ## When publishing a new APK, set RELEASE_TAG to the tag of the new GitHub
 ## release (the co-op edition uses a tag that contains "coop").
 
-const RELEASE_TAG := "v1-coop-updatechecker"
+const RELEASE_TAG := "v1-coop-itemvariants"
 const COOP := true
 
 const REPO := "Hiago248c5/Super-Mario-Bros.-Remastered-ANDROID"

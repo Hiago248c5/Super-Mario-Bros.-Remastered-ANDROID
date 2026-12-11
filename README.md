@@ -85,6 +85,10 @@ The editor has its own touch toolbar in the top-right corner:
 | **UNDO** / **REDO** | Undo / redo |
 | **LAYER** | Switch to the next layer |
 
+Items with a **+** in the items menu have variants (for example mushroom → poison mushroom → 1UP). **Hold** the item to switch between its variants, then tap it to pick it. On PC you hover it and use the mouse wheel.
+
+When a properties panel is open (EDIT tool), the **CLOSE** button closes it.
+
 ### Update check
 
 The title screen checks the [releases of this repository](https://github.com/Hiago248c5/Super-Mario-Bros.-Remastered-ANDROID/releases) and shows **LATEST** or **OUTDATED** in the bottom-left corner. When it says OUTDATED, tap it to open the releases page. The normal and co-op editions are checked separately (co-op tags contain `coop`).
