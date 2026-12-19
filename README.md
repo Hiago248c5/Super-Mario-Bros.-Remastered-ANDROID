@@ -93,6 +93,15 @@ When a properties panel is open (EDIT tool), the **CLOSE** button closes it.
 
 The title screen checks the [releases of this repository](https://github.com/Hiago248c5/Super-Mario-Bros.-Remastered-ANDROID/releases) and shows **LATEST** or **OUTDATED** in the bottom-left corner. When it says OUTDATED, tap it to open the releases page. The normal and co-op editions are checked separately (co-op tags contain `coop`).
 
+## 🌐 Online mods (GameBanana)
+
+From the title screen, go to **Extras → ONLINE MODS** to browse, search and download mods straight from [GameBanana](https://gamebanana.com/games/22798) without leaving the app.
+
+- Filter by **ALL / PACKS / CHARS / LEVELS** (resource packs, custom characters, custom levels).
+- Type in the search box and press **GO** to find a mod by name or author (searches the newest mods).
+- Tap **GET** on a mod to download and install it automatically into the right folder (`resource_packs/`, `custom_characters/` or `level_packs/`). It then shows up in the game's own menus.
+- Only `.zip` mods install automatically; for `.rar` ones it shows **USE SITE** (download those from the website).
+
 ## 📂 The SMB1RANDROIDAPPDATA folder
 
 ```

@@ -554,7 +554,7 @@ size_flags_horizontal = 4
 size_flags_vertical = 10
 theme_override_constants/separation = 0
 script = ExtResource("9_dsf7o")
-options = [NodePath("Achiements"), NodePath("Credits"), NodePath("Coop")]
+options = [NodePath("Achiements"), NodePath("Credits"), NodePath("Coop"), NodePath("OnlineMods")]
 
 [node name="Achiements" type="Label" parent="CanvasLayer/Extras" unique_id=653895332]
 layout_mode = 2
@@ -575,6 +575,13 @@ layout_mode = 2
 size_flags_horizontal = 0
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 text = "CO-OP"
+uppercase = true
+
+[node name="OnlineMods" type="Label" parent="CanvasLayer/Extras" unique_id=1677316907]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+text = "ONLINE MODS"
 uppercase = true
 
 [node name="Buffer" type="Control" parent="CanvasLayer/Extras" unique_id=1677316906]
@@ -1763,6 +1770,7 @@ metadata/_custom_type_script = "uid://cbal8ms2oe1ik"
 [connection signal="option_1_selected" from="CanvasLayer/Extras" to="." method="go_to_achievement_menu"]
 [connection signal="option_2_selected" from="CanvasLayer/Extras" to="." method="go_to_credits"]
 [connection signal="option_3_selected" from="CanvasLayer/Extras" to="." method="go_to_coop"]
+[connection signal="option_4_selected" from="CanvasLayer/Extras" to="." method="go_to_online_mods"]
 [connection signal="closed" from="CanvasLayer/StoryMode/StoryOptions" to="." method="on_story_options_closed"]
 [connection signal="option_1_selected" from="CanvasLayer/StoryMode/StoryOptions" to="." method="new_game_selected"]
 [connection signal="option_2_selected" from="CanvasLayer/StoryMode/StoryOptions" to="." method="continue_game"]

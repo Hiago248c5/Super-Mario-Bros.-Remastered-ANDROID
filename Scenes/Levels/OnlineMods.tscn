@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3 uid="uid://b8smb1ronlinemods0"]
+
+[ext_resource type="Script" path="res://Scripts/Online/OnlineMods.gd" id="1_online"]
+[ext_resource type="Theme" uid="uid://dtn507x2b5de7" path="res://Resources/Theme.tres" id="2_theme"]
+
+[node name="OnlineMods" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_online")
