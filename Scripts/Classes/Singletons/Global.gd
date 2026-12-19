@@ -60,6 +60,10 @@ const ROM_ASSETS_VERSION := 9
 var server_version := -1
 ## Android port: result of the update check against the Android repo releases.
 var android_update_state := -1
+## Online mod browser: a pack/character was just installed (menus should rescan).
+var online_mod_installed := false
+## Menus that use direct touch (not the D-pad) set this to hide touch controls.
+var touch_pointer_menu := false
 var current_version := -1
 var current_snapshot := ""
 var version_number := ""

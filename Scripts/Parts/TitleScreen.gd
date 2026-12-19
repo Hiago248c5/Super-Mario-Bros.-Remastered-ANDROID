@@ -284,6 +284,9 @@ func on_story_options_closed() -> void:
 func go_to_credits() -> void:
 	CreditsLevel.go_to_title_screen = true
 	Global.transition_to_scene("res://Scenes/Levels/Credits.tscn")
+
+func go_to_online_mods() -> void:
+	Global.transition_to_scene("res://Scenes/Levels/OnlineMods.tscn")
  
 func check_for_unlocked_achievements() -> void:
 	var new_achievements := []

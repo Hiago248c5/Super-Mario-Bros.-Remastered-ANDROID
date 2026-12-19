@@ -131,6 +131,9 @@ func should_show() -> bool:
 	var mode := get_setting("mode", Mode.AUTO)
 	if mode == Mode.OFF:
 		return false
+	# Hide in menus that are driven by direct touch (e.g. the online mod browser).
+	if Global.touch_pointer_menu:
+		return false
 	# Hide while editing in the level editor (it is a mouse/touch based tool).
 	if Global.level_editor != null and is_instance_valid(Global.level_editor) and not LevelEditor.playing_level:
 		return false
